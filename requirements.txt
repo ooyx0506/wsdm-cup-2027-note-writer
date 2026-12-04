@@ -1,0 +1,5 @@
+# Python >= 3.10. Stdlib only for the dry-run path;
+# requests + dotenv + pydantic are used for live / LLM calls.
+requests>=2.32.3
+python-dotenv>=1.0.0
+pydantic>=2.11.0

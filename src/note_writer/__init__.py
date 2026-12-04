@@ -1,0 +1,1 @@
+"""Note writer package."""
