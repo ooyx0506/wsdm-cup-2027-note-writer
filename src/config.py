@@ -46,7 +46,14 @@ def _getbool(name: str, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Config:
-    # X OAuth1 — only needed for live mode.
+    # X OAuth 2.0 User Context — the live auth for apps created
+    # on or after 2026-12-01 (OAuth 1.0a is not available for them).
+    x_client_id: str = ""
+    x_client_secret: str = ""
+    x_oauth2_access_token: str = ""
+    x_oauth2_refresh_token: str = ""
+    # Legacy OAuth1 fields, kept for back-compat only. Not usable
+    # with apps created on or after 2026-12-01.
     x_api_key: str = ""
     x_api_key_secret: str = ""
     x_access_token: str = ""
@@ -76,12 +83,11 @@ class Config:
 
     @property
     def has_x_credentials(self) -> bool:
-        return bool(
-            self.x_api_key
-            and self.x_api_key_secret
-            and self.x_access_token
-            and self.x_access_token_secret
-        )
+        return bool(self.x_oauth2_access_token)
+
+    @property
+    def has_x_oauth2_credentials(self) -> bool:
+        return bool(self.x_oauth2_access_token)
 
     @property
     def has_llm_key(self) -> bool:
@@ -113,6 +119,10 @@ def load_config() -> Config:
             "open-weight Nemotron-3-Nano-Omni-30B-A3B endpoint instead (see .env.example)."
         )
     return Config(
+        x_client_id=_getenv("X_CLIENT_ID"),
+        x_client_secret=_getenv("X_CLIENT_SECRET"),
+        x_oauth2_access_token=_getenv("X_OAUTH2_ACCESS_TOKEN"),
+        x_oauth2_refresh_token=_getenv("X_OAUTH2_REFRESH_TOKEN"),
         x_api_key=_getenv("X_API_KEY"),
         x_api_key_secret=_getenv("X_API_KEY_SECRET"),
         x_access_token=_getenv("X_ACCESS_TOKEN"),

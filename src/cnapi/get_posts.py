@@ -1,8 +1,10 @@
 """Feed poller — step 1 of the pipeline.
 
-Live: GET /2/notes/search/posts_eligible_for_notes via xurl
-(the official starter's transport; OAuth1, so it uses the four
-X_* env vars through xurl's stored auth, never in code).
+Live: GET /2/notes/search/posts_eligible_for_notes via OAuth 2.0
+User Context (src/cnapi/x_client.py). Apps created on or after
+2026-12-01 do not get OAuth 1.0a, so the old xurl / OAuth1 flow
+is retired. The App must also be attached to a Project in the
+Developer Portal, otherwise X returns 403 client-not-enrolled.
 Dry-run / no credentials: reads a local JSON feed file instead,
 so the pipeline can be tested with no keys and no network call to X.
 
@@ -12,10 +14,10 @@ quoted / replied-to posts. This module normalises them to Post.
 from __future__ import annotations
 
 import json
-import subprocess
 
 from ..config import Config
 from ..data_models import Post
+from .x_client import call_x
 
 FEED_ENDPOINT = "/2/notes/search/posts_eligible_for_notes"
 
@@ -61,32 +63,18 @@ def load_feed_from_file(path: str) -> list[Post]:
 
 
 def fetch_eligible_posts(config: Config, limit: int = 200) -> list[Post]:
-    """Live fetch via xurl. Raises a clear error if xurl / auth is missing.
+    """Live fetch via OAuth 2.0. Raises a clear error if auth is missing.
 
     This is intentionally NOT called in dry-run mode.
     """
-    cmd = [
-        "xurl",
-        "get",
+    data = call_x(
+        config,
+        "GET",
         FEED_ENDPOINT,
-        "--params",
-        f"tweet.fields=possibly_sensitive&max_results={max(1, min(limit, 200))}",
-    ]
-    try:
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=60, check=False
-        )
-    except FileNotFoundError as exc:
-        raise RuntimeError(
-            "xurl is not installed. Install it per the README "
-            "(brew / npm / curl installer), then run "
-            "`xurl auth oauth1 ...` with your X keys."
-        ) from exc
-    if proc.returncode != 0:
-        raise RuntimeError(f"xurl failed: {proc.stderr.strip()[:500]}")
-    try:
-        data = json.loads(proc.stdout)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError("xurl returned non-JSON output") from exc
+        params={
+            "tweet.fields": "possibly_sensitive",
+            "max_results": max(1, min(limit, 200)),
+        },
+    )
     items = data.get("data", []) if isinstance(data, dict) else []
     return _posts_from_json(items)

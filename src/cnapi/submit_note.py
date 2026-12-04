@@ -1,21 +1,21 @@
 """Submitter — step 5 of the pipeline.
 
-Live: POST /2/notes via xurl (official starter transport).
+Live: POST /2/notes via OAuth 2.0 User Context (src/cnapi/x_client.py).
+Apps created on or after 2026-12-01 do not get OAuth 1.0a, so the
+old xurl / OAuth1 flow is retired.
 Safety gates — submission is REFUSED unless ALL hold:
   1. live=True is passed explicitly (main.py only passes it with --live),
   2. config.test_mode is False (TEST_MODE=false in .env),
-  3. all four X OAuth1 credentials are present.
+  3. an X OAuth 2.0 Access Token is present.
 Dry-run / test mode: returns a SubmissionRecord with submitted=False
 and mode='dry-run' or 'test'; nothing is sent to X.
 """
 from __future__ import annotations
 
-import json
-import subprocess
-
 from ..config import Config
 from ..data_models import Note, SubmissionRecord
 from ..note_writer.write_note import validate_note
+from .x_client import call_x
 
 SUBMIT_ENDPOINT = "/2/notes"
 
@@ -56,33 +56,15 @@ def submit_note(note: Note, config: Config, live: bool = False) -> SubmissionRec
         "note": note.text,
     }
     try:
-        proc = subprocess.run(
-            ["xurl", "post", SUBMIT_ENDPOINT, "--json", json.dumps(payload)],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
-    except FileNotFoundError as exc:
+        data = call_x(config, "POST", SUBMIT_ENDPOINT, payload=payload)
+    except Exception as exc:
         return SubmissionRecord(
             post_id=note.post_id,
             note_text=note.text,
             mode="live",
             submitted=False,
-            error=f"xurl_not_installed:{exc}",
+            error=f"x_api_failed:{str(exc)[:300]}",
         )
-    if proc.returncode != 0:
-        return SubmissionRecord(
-            post_id=note.post_id,
-            note_text=note.text,
-            mode="live",
-            submitted=False,
-            error=f"xurl_failed:{proc.stderr.strip()[:300]}",
-        )
-    try:
-        data = json.loads(proc.stdout) if proc.stdout.strip() else {}
-    except json.JSONDecodeError:
-        data = {}
     note_id = str(data.get("data", {}).get("id", "")) if isinstance(data, dict) else ""
     return SubmissionRecord(
         post_id=note.post_id,

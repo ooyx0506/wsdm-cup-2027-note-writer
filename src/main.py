@@ -8,7 +8,7 @@ Usage:
 
 Default is dry-run: no note is submitted, no call is made to X.
 Live submission requires BOTH --live AND TEST_MODE=false AND all
-four X OAuth1 credentials — otherwise submit_note() refuses.
+an X OAuth 2.0 Access Token — otherwise submit_note() refuses.
 """
 from __future__ import annotations
 
