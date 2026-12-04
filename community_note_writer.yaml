@@ -1,0 +1,48 @@
+# WSDM Cup 2027 — run the writer on GitHub Actions.
+# Dry-run by default. The workflow stays in test mode unless the repo
+# variable TEST_MODE is set to "false" (Settings > Secrets and variables
+# > Actions > Variables) — add that ONLY after X admits your writer.
+# Secrets required for live/test runs (Settings > Secrets and variables
+# > Actions > Secrets): X_API_KEY, X_API_KEY_SECRET, X_ACCESS_TOKEN,
+# X_ACCESS_TOKEN_SECRET, XAI_API_KEY. Dry-run needs none of them.
+name: WSDM Cup Note Writer
+
+on:
+  workflow_dispatch:
+    inputs:
+      num_posts:
+        description: "Number of posts to process"
+        default: "10"
+        required: false
+      dry_run:
+        description: "Dry run (no submission)"
+        default: true
+        type: boolean
+  # Schedule is commented out by default — uncomment after admission.
+  # schedule:
+  #   - cron: "0 */6 * * *"
+
+jobs:
+  write_notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the writer (dry-run)
+        if: ${{ inputs.dry_run != false }}
+        run: python3 src/main.py --num-posts ${{ inputs.num_posts || 10 }} --dry-run
+        env:
+          TEST_MODE: "true"
+      - name: Run the writer (live, only if TEST_MODE=false)
+        if: ${{ inputs.dry_run == false && vars.TEST_MODE == 'false' }}
+        run: python3 src/main.py --num-posts ${{ inputs.num_posts || 10 }} --live
+        env:
+          TEST_MODE: "false"
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_KEY_SECRET: ${{ secrets.X_API_KEY_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
