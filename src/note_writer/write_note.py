@@ -65,7 +65,7 @@ def validate_note(note: Note) -> list[str]:
 
 def _dry_run_note(post: Post, research: ResearchResult) -> Note:
     """Deterministic dry-run draft (marked in the text, never submitted
-    as a real note — live mode with Qwen3-32B + retrieval replaces this)."""
+    as a real note — live mode with Nemotron + retrieval replaces this)."""
     source = research.sources[0] if research.sources else Source(
         url="https://example.com/dry-run-source"
     )

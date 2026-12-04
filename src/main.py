@@ -63,7 +63,7 @@ def main() -> int:
     logger = setup_logging(config.log_dir)
 
     # --- Model lock: bonus eligibility is checked on EVERY run. ---
-    # Qwen3-32B only. A closed model, or >50B, voids both bonuses.
+    # Nemotron-3-Nano-Omni-30B-A3B only. A closed model, or >50B, voids both bonuses.
     # This check runs even in dry-run, so a bad .env is caught early.
     eligible, problems = config.bonus_check()
     decl = declaration_dict()

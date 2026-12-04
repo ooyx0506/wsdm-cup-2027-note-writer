@@ -1,6 +1,6 @@
-"""Strong retrieval — compensating for a small (32B) model.
+"""Strong retrieval — compensating for a small (3B-active) model.
 
-A 32B open-weight model is weaker than a frontier closed model at
+A 3B-active open-weight model is weaker than a frontier closed model at
 raw knowledge, so this module does the heavy lifting BEFORE the LLM
 sees the post:
 

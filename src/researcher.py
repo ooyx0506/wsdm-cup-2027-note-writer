@@ -1,16 +1,16 @@
 """Researcher — step 3 of the pipeline (open-weight version).
 
-Model: Qwen3-32B (open-weight, 32B active / 32B total) via an
+Model: Nemotron-3-Nano-Omni-30B-A3B (open-weight, 3B active / 30B total) via an
 OpenAI-compatible endpoint (default OpenRouter). NO Grok, NO closed
 models — see src/model_declaration.py.
 
-Because a 32B model is weaker than a frontier model, retrieval does
+Because a 3B-active model is weaker than a frontier model, retrieval does
 the heavy lifting FIRST (src/retrieval.py):
   1. X search (recent tweets on the claim, if a bearer token is set)
   2. Open web search (Tavily if keyed, else DuckDuckGo, no key)
   3. Source verification — every URL must return HTTP 200, trusted
      sources ranked first; dead links are dropped.
-Only then does Qwen3-32B get the post + verified sources and decide
+Only then does Nemotron get the post + verified sources and decide
 whether the evidence actually supports / contradicts a claim.
 A note needs >=1 verified trusted source; 2 independent sources
 agreeing is the bar for a high helpfulness estimate.
@@ -27,7 +27,7 @@ from .data_models import Post, ResearchResult, Source
 from .retrieval import search_web, search_x, trust_score, verify_sources
 
 RESEARCH_PROMPT = """You are researching a post for a Community Note.
-You are Qwen3-32B, an open-weight model. You have ALREADY been given
+You are Nemotron-3-Nano-Omni-30B-A3B, an open-weight model. You have ALREADY been given
 verified sources below — use ONLY those sources. Do not invent facts,
 URLs, or statistics.
 
@@ -66,7 +66,7 @@ def _stub_research(post: Post) -> ResearchResult:
         ],
         evidence_summary=(
             "DRY-RUN STUB: no live research was done. "
-            "Set LLM_API_KEY (Qwen3-32B endpoint) to use real retrieval + LLM."
+            "Set LLM_API_KEY (Nemotron free endpoint) to use real retrieval + LLM."
         ),
         has_verifiable_evidence=False,
         stub=True,
@@ -74,7 +74,7 @@ def _stub_research(post: Post) -> ResearchResult:
 
 
 def research_post(post: Post, config: Config) -> ResearchResult:
-    """Research one post: retrieve + verify first, then Qwen3-32B judges."""
+    """Research one post: retrieve + verify first, then Nemotron judges."""
     # 1) Retrieval first — this is what compensates for the small model.
     query = post.text.strip()[:200]
     web_sources = search_web(query, api_key=config.tavily_api_key)
@@ -89,7 +89,7 @@ def research_post(post: Post, config: Config) -> ResearchResult:
         stub.sources = verified or stub.sources
         return stub
 
-    # 2) Qwen3-32B judges the verified evidence (OpenAI-compatible).
+    # 2) Nemotron judges the verified evidence (OpenAI-compatible).
     import requests  # local import so dry-run needs no extra deps
 
     sources_text = "\n".join(
@@ -114,6 +114,7 @@ def research_post(post: Post, config: Config) -> ResearchResult:
                     }
                 ],
                 "temperature": 0.0,
+                "max_tokens": 1024,
                 "response_format": {"type": "json_object"},
             },
             timeout=90,

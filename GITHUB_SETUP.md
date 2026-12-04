@@ -31,7 +31,7 @@ cd ~/workspace/wsdm-cup-2027
 # 2. Initialise git locally and push this skeleton:
 git init
 git add -A
-git commit -m "WSDM Cup 2027: Qwen3-32B note-writer skeleton (dry-run)"
+git commit -m "WSDM Cup 2027: Nemotron-3-Nano-Omni-30B-A3B note-writer skeleton (dry-run)"
 git branch -M main
 git remote add origin https://github.com/ooyx0506/wsdm-cup-2027-note-writer.git
 git push -u origin main
@@ -56,7 +56,7 @@ git push -u origin main
 
 ## Model declaration (for the record)
 
-- Model: Qwen3-32B, open-weight, 32B active / 32B total
+- Model: Nemotron-3-Nano-Omni-30B-A3B, open-weight, 3B active / 30B total
 - Declared in `src/model_declaration.py` and
   `data/model_declaration.json`
 - Bonus registration must be filed before 2026-12-12; do not switch

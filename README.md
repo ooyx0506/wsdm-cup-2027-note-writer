@@ -18,10 +18,10 @@ Minimal, end-to-end agent skeleton for the WSDM Cup 2027 competition
 
 ## Model — frozen for the scoring period
 
-- **Model: Qwen3-32B** — open-weight, **32B active / 32B total**
+- **Model: Nemotron-3-Nano-Omni-30B-A3B** — open-weight, **3B active / 30B total**
 - Satisfies **both** bonus conditions (≤50B active AND ≤50B total).
-- Provider: OpenRouter, model id `qwen/qwen3-32b`
-  (any OpenAI-compatible endpoint serving the open-weight Qwen3-32B
+- Provider: OpenRouter, model id `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`
+  (any OpenAI-compatible endpoint serving the open-weight Nemotron-3-Nano-Omni-30B-A3B
   model works; see `LLM_BASE_URL` in `.env.example`).
 - **NO Grok, NO Claude, NO GPT, NO Gemini, NO closed models at all.**
   Bonus competitors cannot use closed-source models, including Grok.
@@ -37,7 +37,7 @@ Minimal, end-to-end agent skeleton for the WSDM Cup 2027 competition
   `src/model_declaration.py` (`declaration_dict()`), and every run
   logs a `model_declaration` event to `logs/run-YYYY-MM-DD.jsonl`.
 
-A 32B model is weaker than a frontier closed model, so this skeleton
+A 3B-active model is weaker than a frontier closed model, so this skeleton
 compensates with **strong retrieval before the LLM judges anything**
 (see `src/retrieval.py`): X search + open web search (Tavily if keyed,
 else DuckDuckGo, no key) + verification of every source URL
@@ -113,7 +113,7 @@ feed poller  →  selector  →  researcher  →  note writer  →  submitter
    above `SELECTOR_MIN_SCORE` (default 0.5).
 3. **Retrieval + researcher** (`src/retrieval.py`, `src/researcher.py`)
    — X search + open web search + URL verification (HTTP 200,
-   trusted sources first), then **Qwen3-32B** judges whether the
+   trusted sources first), then **Nemotron-3-Nano-Omni-30B-A3B** judges whether the
    verified evidence actually supports / contradicts a claim.
    Without an LLM key (dry-run) it returns a clearly-marked stub
    so the pipeline can be tested end-to-end without spending credits.
@@ -163,12 +163,12 @@ feed poller  →  selector  →  researcher  →  note writer  →  submitter
 └── src/
     ├── __init__.py
     ├── config.py           # env-var config; refuses Grok / non-declared model
-    ├── model_declaration.py  # frozen Qwen3-32B declaration + bonus check
+    ├── model_declaration.py  # frozen Nemotron-3-Nano-Omni-30B-A3B declaration + bonus check
     ├── logging_setup.py
     ├── data_models.py      # Post / Note / ResearchResult models
     ├── selector.py
     ├── retrieval.py        # X + web search, URL verification, trust ranking
-    ├── researcher.py       # retrieval-first, then Qwen3-32B judges evidence
+    ├── researcher.py       # retrieval-first, then Nemotron-3-Nano-Omni-30B-A3B judges evidence
     ├── quota.py
     ├── main.py             # run the pipeline; checks model on every run
     ├── check_scores.py     # local dry-run summary (not the X evaluator)
@@ -228,7 +228,7 @@ agent can do them unattended):
 2. **Register for the competition** — registration form on
    https://noteagents.org/ (Google Form linked there).
 3. **Bonus registration** — file the model declaration
-   (`data/model_declaration.json`: Qwen3-32B, 32B active / 32B total)
+   (`data/model_declaration.json`: Nemotron-3-Nano-Omni-30B-A3B, 3B active / 30B total)
    via the link sent on Discord/email **before 2026-12-12**.
 4. **X Developer app + AI Note Writer enrolment** — in the X Developer
    Console, create an app (Read and write, Web App / Automated App),
@@ -236,9 +236,9 @@ agent can do them unattended):
    OAuth1 values into `.env`:
    `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN`,
    `X_ACCESS_TOKEN_SECRET`. Never commit `.env`.
-5. **LLM API key for Qwen3-32B** — e.g. an OpenRouter key
+5. **LLM API key for Nemotron-3-Nano-Omni-30B-A3B (free, $0)** — e.g. an OpenRouter key
    (https://openrouter.ai), as `LLM_API_KEY` with
-   `LLM_MODEL=qwen/qwen3-32b`. **Do not use Grok / xAI** — that
+   `LLM_MODEL=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`. **Do not use Grok / xAI** — that
    voids the bonuses. Optional: `TAVILY_API_KEY` for stronger web
    search (without it, DuckDuckGo is used, no key needed).
 6. **GitHub repo** — create `ooyx0506/wsdm-cup-2027-note-writer`
@@ -262,7 +262,7 @@ agent can do them unattended):
    Without both, `submitter` refuses to submit. The GitHub Actions
    workflow likewise stays in test mode unless the repo variable
    `TEST_MODE` is set to `false`. **Do not change the model at this
-   point** — keep Qwen3-32B for the whole scoring period.
+   point** — keep Nemotron-3-Nano-Omni-30B-A3B for the whole scoring period.
 
 ## Rules the code enforces
 
@@ -283,8 +283,8 @@ agent can do them unattended):
 - X API credits: $500–1k per team from the organisers; Grok credits
   $200+ per team (per the official site; allocations depend on
   enrolment). **Note: Grok credits are for the starter's default
-  model — this skeleton uses Qwen3-32B instead, so budget for
-  OpenRouter Qwen3-32B calls (one LLM call per post) separately.**
+  model — this skeleton uses Nemotron-3-Nano-Omni-30B-A3B instead, so budget for
+  OpenRouter Nemotron-3-Nano-Omni-30B-A3B calls (one LLM call per post) separately.**
 - Running 24/7: either a machine left on, or GitHub Actions on a
   schedule (see `.github/workflows/community_note_writer.yaml`,
   every 6 hours by default, dry-run until `TEST_MODE=false`).

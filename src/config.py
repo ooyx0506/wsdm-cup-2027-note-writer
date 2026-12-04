@@ -3,7 +3,7 @@
 Env names for X match the official starter template
 (https://github.com/haiwen-li/competition-starter-writer).
 
-MODEL: Qwen3-32B, open-weight, 32B active / 32B total — see
+MODEL: Nemotron-3-Nano-Omni-30B-A3B, open-weight, 3B active / 30B total — see
 src/model_declaration.py. Do NOT point LLM_MODEL at Grok, Claude,
 GPT, Gemini or any other closed model: that voids both bonus prizes.
 """
@@ -53,7 +53,7 @@ class Config:
     x_access_token_secret: str = ""
     # X Bearer token — optional, only for X search in retrieval.
     x_bearer_token: str = ""
-    # LLM — OPEN-WEIGHT ONLY. Default: Qwen3-32B via OpenRouter.
+    # LLM — OPEN-WEIGHT ONLY. Default: Nemotron-3-Nano-Omni-30B-A3B via OpenRouter.
     # The provider must serve the open-weight model itself; do not
     # substitute a closed model behind the same endpoint.
     llm_api_key: str = ""
@@ -110,7 +110,7 @@ def load_config() -> Config:
         raise RuntimeError(
             "XAI_API_KEY is set but Grok is a closed model and voids "
             "both bonus prizes. Remove it and set LLM_API_KEY to an "
-            "open-weight Qwen3-32B endpoint instead (see .env.example)."
+            "open-weight Nemotron-3-Nano-Omni-30B-A3B endpoint instead (see .env.example)."
         )
     return Config(
         x_api_key=_getenv("X_API_KEY"),

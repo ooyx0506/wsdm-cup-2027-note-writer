@@ -3,10 +3,17 @@
 Target: $7,000 ceiling = 1st place $4,000 + open-weight bonus $2,000
 (<=50B active) + open-weight bonus $1,000 (<=50B total).
 
-Declared model: Qwen3-32B
-- Open-weight: yes (Qwen, Apache-2.0)
-- Active parameters: 32B  (dense model: active == total)
-- Total parameters: 32B
+Free route (user chose no spend): OpenRouter free endpoint
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, cost $0, verified
+2026-12-05 via OpenRouter API. Qwen3-30B-A3B is NOT free on OpenRouter
+($0.12/$0.50 per 1M) and Qwen3-32B returns 402 without credits, so the
+free Nemotron model replaces Qwen3-32B. Gemma free models returned 429
+(rate-limited) on the same account.
+
+Declared model: Nemotron-3-Nano-Omni-30B-A3B (reasoning)
+- Open-weight: yes (NVIDIA, Nemotron Open Model License, commercial use allowed)
+- Active parameters: 3B  (MoE, ~3B active per token)
+- Total parameters: 30B
 - Satisfies BOTH bonus conditions: <=50B active AND <=50B total.
 
 HARD RULES (from the official site, noteagents.org):
@@ -26,12 +33,12 @@ declaration on every run so the audit trail is complete.
 from __future__ import annotations
 
 # --- Frozen declaration (do not change during scoring) ---
-MODEL_NAME = "Qwen3-32B"
-MODEL_ID = "qwen/qwen3-32b"  # OpenRouter / OpenAI-compatible model id
-MODEL_PROVIDER = "OpenRouter (open-weight Qwen3-32B endpoint)"
+MODEL_NAME = "Nemotron-3-Nano-Omni-30B-A3B"
+MODEL_ID = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"  # OpenRouter free endpoint
+MODEL_PROVIDER = "OpenRouter (open-weight Nemotron-3-Nano-Omni free endpoint)"
 MODEL_OPEN_WEIGHT = True
-MODEL_ACTIVE_PARAMS_B = 32
-MODEL_TOTAL_PARAMS_B = 32
+MODEL_ACTIVE_PARAMS_B = 3
+MODEL_TOTAL_PARAMS_B = 30
 BONUS_ACTIVE_LIMIT_B = 50
 BONUS_TOTAL_LIMIT_B = 50
 
